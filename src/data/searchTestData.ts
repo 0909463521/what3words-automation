@@ -11,6 +11,8 @@ export type SearchTestCase = {
   suggestion?: string;
   // optional helper for negative cases
   expectedNoResultsText?: string;
+  // optional expected behaviour description for security/injection cases
+  expectedBehavior?: string;
 };
 
 export default {} as SearchTestCase[];

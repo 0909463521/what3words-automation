@@ -1,16 +1,5 @@
 import { BasePage } from "./BasePage";
 
-/**
- * SearchPage
- *
- * Page Object for the what3words app search flow.
- * All element selectors are defined as getters so they are
- * resolved lazily at runtime — this avoids stale-element issues.
- *
- * Selectors use the cross-platform ~accessibility-id strategy
- * where possible; XPath is used as a fallback.
- * Update the selectors to match the real app's resource-ids / labels.
- */
 export class SearchPage extends BasePage {
   // ─── Element Selectors ──────────────────────────────────────────────────────
 
@@ -22,17 +11,12 @@ export class SearchPage extends BasePage {
     return $('//android.widget.EditText[@resource-id="com.what3words.android:id/mapSearchEditText"]') as Promise<WebdriverIO.Element>;
   }
 
-  /**
-   * First (top) item in the auto-suggest dropdown by visible text.
-   * Returns the suggestion element that matches the provided text.
-   */
   firstSuggestionItem(searchName: string): Promise<WebdriverIO.Element> {
     return $(
       `//android.widget.TextView[@text="${searchName}"]`
     ) as Promise<WebdriverIO.Element>;
   }
 
-  /** All suggestion items currently visible in the dropdown */
   get allSuggestionItems(): Promise<WebdriverIO.ElementArray> {
     return $$(
       '(//android.view.ViewGroup[@resource-id="com.what3words.android:id/searchItem"])[1]'
@@ -47,10 +31,14 @@ export class SearchPage extends BasePage {
     return $$('//android.widget.TextView[@resource-id="com.what3words.android:id/searchResultsLabel"]') as Promise<WebdriverIO.ElementArray>;
   }
 
-  /** Back / close button shown in the search UI (accessibility id = "Back") */
   get searchBackButton(): Promise<WebdriverIO.Element> {
     return $('~Back') as Promise<WebdriverIO.Element>;
   }
+
+  get shareButton(): Promise<WebdriverIO.Element> {
+    return $('//android.widget.TextView[@text="Share"]') as Promise<WebdriverIO.Element>;
+  }
+
   // ─── Actions ────────────────────────────────────────────────────────────────
 
   /**

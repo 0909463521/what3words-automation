@@ -1,8 +1,5 @@
-/**
- * BasePage
- * Provides shared wait utilities and platform-aware helpers
- * inherited by all Page Object classes.
- */
+
+import DELAYS from "../constants/delays";
 export abstract class BasePage {
   protected readonly DEFAULT_TIMEOUT = 15_000;
 
@@ -33,7 +30,7 @@ export abstract class BasePage {
     visibleTarget: WebdriverIO.Element | Promise<WebdriverIO.Element> | (() => Promise<WebdriverIO.Element>),
     retries: number = 3,
     waitForMs: number = this.DEFAULT_TIMEOUT,
-    intervalMs: number = 500
+    intervalMs: number = DELAYS.SHORT
   ): Promise<void> {
     const resolve = async (t: any) => {
       if (typeof t === "function") return await t();
@@ -60,7 +57,8 @@ export abstract class BasePage {
             `clickUntilVisible: target did not become visible after ${retries} attempts: ${err}`
           );
         }
-        await browser.pause(intervalMs);
+        // throttle between retries
+        await new Promise((r) => setTimeout(r, intervalMs));
       }
     }
   }
@@ -114,12 +112,19 @@ export abstract class BasePage {
         // ignore errors — best-effort back press
       }
 
-      if (i < times - 1) await browser.pause(200);
+      if (i < times - 1) await this.pause(DELAYS.TINY);
     }
   }
 
+    async pressShareButton(): Promise<void> {
+      const btn = await $('//android.widget.TextView[@text="Share"]') as WebdriverIO.Element;
+      await btn.waitForDisplayed({ timeout: this.DEFAULT_TIMEOUT });
+      await btn.waitForEnabled({ timeout: this.DEFAULT_TIMEOUT });
+      await this.tapElement(btn);
+    }
+
   /** Pause execution for a fixed number of milliseconds */
   async pause(ms: number): Promise<void> {
-    await browser.pause(ms);
+    await new Promise((r) => setTimeout(r, ms));
   }
 }

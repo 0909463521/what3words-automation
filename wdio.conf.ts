@@ -1,5 +1,6 @@
 import type { Options } from "@wdio/types";
 import { URL } from "url";
+import path from "path";
 
 const platform = process.env.PLATFORM ?? "android";
 
@@ -11,10 +12,10 @@ const appiumHostname = _parsedAppiumUrl.hostname;
 const appiumPort = _parsedAppiumUrl.port ? Number(_parsedAppiumUrl.port) : (appiumProtocol === "https" ? 443 : 80);
 const appiumPath = _parsedAppiumUrl.pathname || "/wd/hub";
 
-// Reporter selection: use REPORTER env var (e.g. 'spec', 'allure', 'mochawesome')
-const REPORTER = (process.env.REPORTER ?? "spec").toLowerCase();
-const ENABLE_ALLURE = REPORTER === "allure" || process.env.ALLURE === "true";
-const ENABLE_MOCHAWESOME = REPORTER === "mochawesome" || REPORTER === "mochaawesome";
+// Reporter selection: hard-coded to 'mochawesome' (ignore REPORTER env)
+const REPORTER = "mochawesome";
+const ENABLE_ALLURE = false;
+const ENABLE_MOCHAWESOME = true;
 
 const TEST_REPORTERS: Options.Testrunner["reporters"] = (() => {
   const base: Options.Testrunner["reporters"] = ["spec"];
@@ -34,14 +35,7 @@ const TEST_REPORTERS: Options.Testrunner["reporters"] = (() => {
     base.push([
       "mochawesome",
       {
-        mochawesome_opts: {
-          reportDir: "mochawesome-report",
-          reportFilename: "report",
-          quiet: true,
-          overwrite: true,
-          html: true,
-          json: true,
-        },
+        outputDir: "mochawesome-report",
       },
     ]);
   }
@@ -75,6 +69,8 @@ const androidCapabilities = {
   "appium:noReset": true,
   "appium:fullReset": false,
   "appium:autoGrantPermissions": true,
+  // Ensure only one instance of this capability runs at a time
+  maxInstances: 1,
 } as unknown as WebdriverIO.Capabilities;
 
 const iosCapabilities = {
@@ -85,6 +81,7 @@ const iosCapabilities = {
   "appium:bundleId": "com.what3words.app",
   "appium:noReset": true,
   "appium:autoAcceptAlerts": true,
+  maxInstances: 1,
 } as unknown as WebdriverIO.Capabilities;
 
 export const config: Options.Testrunner = {
@@ -128,6 +125,29 @@ export const config: Options.Testrunner = {
   afterTest: async (test, _context, { passed }) => {
     if (!passed) {
       await (globalThis as any).browser.takeScreenshot();
+    }
+  },
+
+  onComplete: async () => {
+    if (!ENABLE_MOCHAWESOME) return;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { merge } = require("mochawesome-merge") as { merge: (opts: any) => Promise<any> };
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const marge = require("mochawesome-report-generator") as { create: (report: any, opts: any) => Promise<void> };
+      const reportDir = path.resolve("mochawesome-report");
+      const merged = await merge({ files: [`${reportDir}/*.json`] });
+      await marge.create(merged, {
+        reportDir,
+        reportFilename: "report",
+        overwrite: true,
+        html: true,
+        json: false,
+        inline: true,
+      });
+      console.log(`\n✅ Mochawesome HTML report → ${reportDir}/report.html\n`);
+    } catch (err) {
+      console.error("Failed to generate mochawesome HTML report:", err);
     }
   },
 };
