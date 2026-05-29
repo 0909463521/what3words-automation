@@ -1,0 +1,49 @@
+[
+  {
+    "id": "TC-007",
+    "description": "Search with an invalid/non-existent 3-word address",
+    "input": "asdasd.a3453dasd.asda123",
+    "searchType": "invalid",
+    "expectedNoResultsText": "No results"
+  },
+  {
+    "id": "TC-008",
+    "description": "Search with special characters",
+    "input": "clip@apples!leap",
+    "searchType": "specialChars"
+  },
+  {
+    "id": "TC-009",
+    "description": "Empty search submission",
+    "input": "",
+    "searchType": "emptySearch"
+  },
+  {
+    "id": "TC-010",
+    "description": "Search with basic SQL Injection (Syntax Error Check)",
+    "input": "clip.apples.leap'",
+    "searchType": "sqlInjection",
+    "expectedBehavior": "Input is sanitized or treated as literal. No 500 Internal Server Error or database syntax error returned."
+  },
+  {
+    "id": "TC-011",
+    "description": "Search with SQL Injection (Tautology/Always True)",
+    "input": "clip.apples.leap' OR '1'='1",
+    "searchType": "sqlInjection",
+    "expectedBehavior": "Input is sanitized. System does not return all database entries or bypass search logic."
+  },
+  {
+    "id": "TC-012",
+    "description": "Search with SQL Injection (Comment/Query Termination)",
+    "input": "clip.apples.leap'; --",
+    "searchType": "sqlInjection",
+    "expectedBehavior": "Input is handled safely. The system searches for the literal string rather than executing the comment out command."
+  },
+  {
+    "id": "TC-013",
+    "description": "Search with SQL Injection (UNION based)",
+    "input": "' UNION SELECT NULL, NULL, NULL--",
+    "searchType": "sqlInjection",
+    "expectedBehavior": "System correctly escapes the input. No sensitive data or abnormal table structures are exposed."
+  }
+]

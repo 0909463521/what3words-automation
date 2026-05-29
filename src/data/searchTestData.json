@@ -1,0 +1,36 @@
+[
+  {
+    "id": "TC-001",
+    "description": "Search by exact, valid 3-word address",
+    "input": "retina.rams.clouding",
+    "searchType": "exact",
+    "expectedValue": "///retina.rams.clouding"
+  },
+  {
+    "id": "TC-002",
+    "description": "Search with standard slashes (///)",
+    "input": "///retina.rams.clouding",
+    "searchType": "slashed3wa",
+    "expectedValue": "///retina.rams.clouding"
+  },
+  {
+    "id": "TC-003",
+    "description": "Auto-suggest dropdown ",
+    "input": "Phe La - Ung Van",
+    "searchType": "partial3wa",
+    "expectedAddressContains": "Phe La - Ung Van Khiem",
+    "minSuggestionCount": 1,
+    "expectedValue": "///retina.rams.clouding"
+
+  },
+  {
+    "id": "TC-004",
+    "description": "Search by traditional Landmark / Address",
+    "input": "Phê La Ung Văn Khiêm",
+    "suggestion": "Phe La - Ung Van Khiem",
+    "expectedAddressContains": "Phe La - Ung Van Khiem",
+    "expectedValue": "///retina.rams.clouding",
+    "searchType": "fullAddress"
+  }
+
+]
