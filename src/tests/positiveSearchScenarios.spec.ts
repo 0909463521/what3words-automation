@@ -47,7 +47,7 @@ describe("[positive][search] Positive Path Scenarios — what3words Search", () 
 
   searchTestData.forEach((tc: SearchTestCase) => {
     it(`[positive][search] ${tc.id} | ${tc.description} — input: "${tc.input}"`, async () => {
-      console.log(`DEBUG: Running ${tc.id} with searchType='${tc.searchType}'`);
+      
       switch (tc.searchType) {
         case SEARCH_TYPE.EXACT: {
           await searchPage.searchFor(tc.input);

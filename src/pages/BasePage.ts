@@ -71,9 +71,7 @@ export abstract class BasePage {
     const value = String(text ?? "");
     await element.waitForDisplayed({ timeout: this.DEFAULT_TIMEOUT });
     await element.clearValue();
-    // Log the exact value being sent to the element (JSON.stringify to reveal invisible chars)
-    // eslint-disable-next-line no-console
-    console.log("clearAndType setValue ->", JSON.stringify(value));
+    // avoid noisy console output during tests
     await element.setValue(value);
   }
 
