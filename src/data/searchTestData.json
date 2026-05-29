@@ -15,13 +15,12 @@
   },
   {
     "id": "TC-003",
-    "description": "Auto-suggest dropdown ",
+    "description": "Auto-suggest dropdown",
     "input": "Phe La - Ung Van",
     "searchType": "partial3wa",
     "expectedAddressContains": "Phe La - Ung Van Khiem",
     "minSuggestionCount": 1,
     "expectedValue": "///retina.rams.clouding"
-
   },
   {
     "id": "TC-004",
@@ -31,6 +30,19 @@
     "expectedAddressContains": "Phe La - Ung Van Khiem",
     "expectedValue": "///retina.rams.clouding",
     "searchType": "fullAddress"
+  },
+  {
+    "id": "TC-005",
+    "description": "Search with uppercase 3-word address (case-insensitive)",
+    "input": "RETINA.RAMS.CLOUDING",
+    "searchType": "exactuppercase",
+    "expectedValue": "///retina.rams.clouding"
+  },
+  {
+    "id": "TC-006",
+    "description": "Search with uppercase slashed 3-word address",
+    "input": "///RETINA.RAMS.CLOUDING",
+    "searchType": "slashed3wauppercase",
+    "expectedValue": "///retina.rams.clouding"
   }
-
 ]

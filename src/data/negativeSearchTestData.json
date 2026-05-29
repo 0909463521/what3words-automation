@@ -45,5 +45,12 @@
     "input": "' UNION SELECT NULL, NULL, NULL--",
     "searchType": "sqlInjection",
     "expectedBehavior": "System correctly escapes the input. No sensitive data or abnormal table structures are exposed."
+  },
+  {
+    "id": "TC-014",
+    "description": "XSS injection — script tag in search input",
+    "input": "<script>alert('xss')</script>",
+    "searchType": "xss",
+    "expectedBehavior": "Input is displayed as escaped plain text. No script is executed and no results are shown."
   }
 ]

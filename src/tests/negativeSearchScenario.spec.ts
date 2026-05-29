@@ -9,18 +9,27 @@
 
 import { SearchPage } from "../pages/SearchPage";
 import rawTestData from "../data/negativeSearchTestData.json";
+import DELAYS from "../constants/delays";
 import type { SearchTestCase } from "../data/searchTestData";
 
 const negativeTestData: SearchTestCase[] = rawTestData as unknown as SearchTestCase[];
 
-describe("Negative Search Scenarios — what3words Search", () => {
+describe("[negative][search] Negative Search Scenarios — what3words Search", () => {
     let searchPage: SearchPage;
 
     before(async () => {
         searchPage = new SearchPage();
+        try {
+            const platform = process.env.PLATFORM ?? "android";
+            if (platform === "android") {
+                await (driver as any).execute("mobile: activateApp", { appId: "com.what3words.android" });
+            } else {
+                await (driver as any).execute("mobile: launchApp", { bundleId: "com.what3words.app" });
+            }
+        } catch {
+        }
     });
 
-    // Teardown: ensure search UI is closed after each test
     afterEach(async () => {
         try {
             const btn = await searchPage.searchBackButton;
@@ -28,16 +37,14 @@ describe("Negative Search Scenarios — what3words Search", () => {
                 await searchPage.pressSearchBack();
             }
         } catch (err) {
-            // Search UI not present — nothing to do
         }
 
     });
 
     negativeTestData.forEach((tc: SearchTestCase) => {
-        it(`${tc.id} | ${tc.description} — input: "${tc.input}"`, async () => {
+        it(`[negative][search] ${tc.id} | ${tc.description} — input: "${tc.input}"`, async () => {
             await searchPage.searchFor(String(tc.input));
             // allow UI to react
-            await browser.pause(500);
 
             const results = await searchPage.searchResultList();
             await expect(results).toBeElementsArrayOfSize(0);
