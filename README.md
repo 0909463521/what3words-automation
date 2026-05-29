@@ -124,6 +124,26 @@ npx wdio run wdio.conf.ts --spec src/tests/positiveSearchScenarios.spec.ts
 npx wdio run wdio.conf.ts --spec src/tests/negativeSearchScenario.spec.ts
 ```
 
+### Run tests by tag (grep)
+
+You can filter tests by the tag markers added to test titles (e.g. `[share]`, `[positive]`, `[negative]`, `[search]`). Use Mocha's `grep` via WDIO to run only matching tests.
+
+Run tests with WDIO directly:
+
+```bash
+npx wdio run wdio.conf.ts --mochaOpts.grep "\[share\]"
+```
+
+Or pass the grep through `npm` (forward args after `--`):
+
+```bash
+npm test -- --mochaOpts.grep "\[positive\]"
+```
+
+Notes:
+- Use `\[` and `\]` when passing through shells that may interpret brackets; single- or double-quoting may vary by shell (PowerShell vs bash).
+- Example tags available: `[share]`, `[positive]`, `[negative]`, `[search]`.
+
 ### Run with Allure report
 
 ```bash
